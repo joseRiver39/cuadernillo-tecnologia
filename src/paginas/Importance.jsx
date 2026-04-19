@@ -1,127 +1,257 @@
 import { motion } from 'framer-motion';
-import { Brain, Heart, Users, Globe, Clock, Shield, Sparkles } from 'lucide-react';
-import SectionWrapper from '../componentes/SectionWrapper';
-import Card from '../componentes/Card';
+import { useState } from 'react';
+import QuizCTA from '../componentes/QuizCTA';
+import MicroQuiz from '../componentes/MicroQuiz';
 
-const importanceItems = [
-  {
-    icon: Brain,
-    title: 'Aprendizaje Continuo',
-    description: 'Acceso a cursos, tutoriales y recursos educativos ilimitados en cualquier momento.',
-    color: 'blue',
-  },
-  {
-    icon: Heart,
-    title: 'Bienestar Emotional',
-    description: 'Conexión con familiares y amigos, especialmente a distancia, fortaleciendo vínculos.',
-    color: 'emerald',
-  },
-  {
-    icon: Users,
-    title: 'Trabajo Colaborativo',
-    description: 'Herramientas para trabajar en equipo sin importar la ubicación geográfica.',
-    color: 'purple',
-  },
-  {
-    icon: Globe,
-    title: 'Acceso a Información',
-    description: 'Bibliotecas digitales, noticias y conocimiento al alcance de todos instantáneamente.',
-    color: 'orange',
-  },
-  {
-    icon: Clock,
-    title: 'Productividad',
-    description: 'Automatización de tareas y mejor gestión del tiempo para enfocarse en lo importante.',
-    color: 'cyan',
-  },
-  {
-    icon: Shield,
-    title: 'Seguridad',
-    description: 'Sistemas de monitoreo y alertas para proteger a la familia en línea.',
-    color: 'rose',
-  },
-];
+export default function Importance({ darkMode, readingTime = 6 }) {
+  const [showQuiz, setShowQuiz] = useState(false);
 
-const colorClasses = {
-  blue: { bg: 'bg-blue-100 dark:bg-blue-900', text: 'text-blue-600 dark:text-blue-400' },
-  emerald: { bg: 'bg-emerald-100 dark:bg-emerald-900', text: 'text-emerald-600 dark:text-emerald-400' },
-  purple: { bg: 'bg-purple-100 dark:bg-purple-900', text: 'text-purple-600 dark:text-purple-400' },
-  orange: { bg: 'bg-orange-100 dark:bg-orange-900', text: 'text-orange-600 dark:text-orange-400' },
-  cyan: { bg: 'bg-cyan-100 dark:bg-cyan-900', text: 'text-cyan-600 dark:text-cyan-400' },
-  rose: { bg: 'bg-rose-100 dark:bg-rose-900', text: 'text-rose-600 dark:text-rose-400' },
-};
+  const quizQuestions = [
+    {
+      question: '¿Cuál es uno de los beneficios principales de la tecnología en la educación?',
+      options: ['Limitar el acceso a información', 'Acceso a cursos ilimitados en cualquier momento', 'Reducir la comunicación', 'Aumentar las tareas'],
+      correctAnswer: 1,
+      explanation: 'La tecnología proporciona acceso a cursos, tutoriales y recursos educativos ilimitados en cualquier momento y lugar.'
+    },
+    {
+      question: '¿Cómo fortalece la tecnología los vínculos familiares?',
+      options: ['Eliminando la comunicación', 'Permitiendo conexión con familiares a distancia', 'Reduciendo el contacto', 'Solo para trabajo'],
+      correctAnswer: 1,
+      explanation: 'La tecnología permite conectar con familiares y amigos sin importar la distancia, fortaleciendo los vínculos emocionales.'
+    },
+    {
+      question: '¿Cuál es un aspecto importante del uso responsable de la tecnología?',
+      options: ['Usarla sin límites', 'Potenciar capacidades y mejorar calidad de vida', 'Ignorar la seguridad', 'No aprovecharla'],
+      correctAnswer: 1,
+      explanation: 'Un uso responsable de la tecnología potencia nuestras capacidades y mejora significativamente nuestra calidad de vida.'
+    }
+  ];
+  const importanceItems = [
+    {
+      icon: '🧠',
+      title: 'Aprendizaje continuo',
+      description: 'Acceso a cursos, tutoriales y recursos educativos ilimitados en cualquier momento.',
+      bgColor: '#E6F1FB',
+    },
+    {
+      icon: '💚',
+      title: 'Bienestar emocional',
+      description: 'Conexión con familiares y amigos, especialmente a distancia, fortaleciendo vínculos.',
+      bgColor: '#E1F5EE',
+    },
+    {
+      icon: '👥',
+      title: 'Trabajo colaborativo',
+      description: 'Herramientas para trabajar en equipo sin importar la ubicación geográfica.',
+      bgColor: '#EEEDFE',
+    },
+    {
+      icon: '🌐',
+      title: 'Acceso a información',
+      description: 'Bibliotecas digitales, noticias y conocimiento al alcance de todos instantáneamente.',
+      bgColor: '#FAEEDA',
+    },
+    {
+      icon: '⚡',
+      title: 'Productividad',
+      description: 'Automatización de tareas y mejor gestión del tiempo para enfocarse en lo importante.',
+      bgColor: '#E1F5EE',
+    },
+    {
+      icon: '🔐',
+      title: 'Seguridad',
+      description: 'Sistemas de monitoreo y alertas para proteger a la familia en línea.',
+      bgColor: '#FBEAF0',
+    },
+  ];
 
-export default function Importance({ darkMode }) {
   return (
-    <SectionWrapper
-      title="Importancia de la Tecnología"
-      subtitle="Beneficios de un uso responsable de la tecnología"
-      darkMode={darkMode}
-    >
-      <motion.div 
-        className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ staggerChildren: 0.05, delayChildren: 0.1 }}
-      >
-        {importanceItems.map((item, index) => {
-          const Icon = item.icon;
-          const colors = colorClasses[item.color];
-          
-          return (
+    <div className="w-full" style={{ background: darkMode ? '#0f172a' : '#F4F6FB' }}>
+      {/* CONTENEDOR CENTRAL 760px */}
+      <div className="max-w-[760px] mx-auto px-6 py-6 space-y-7" style={{ paddingBottom: '80px' }}>
+        
+        {/* CABECERA DE SECCIÓN */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="space-y-2 text-center"
+        >
+          {/* Título h1 - sentence case */}
+          <h1
+            style={{
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontSize: '32px',
+              fontWeight: '700',
+              color: darkMode ? '#ffffff' : '#1e293b',
+              marginBottom: '6px',
+              margin: '0'
+            }}
+          >
+            Importancia de la tecnología
+          </h1>
+
+          {/* Subtítulo */}
+          <p
+            style={{
+              fontSize: '16px',
+              color: darkMode ? '#8539a3' : '#8539a3',
+              marginBottom: '8px',
+              margin: '0'
+            }}
+          >
+            Beneficios de un uso responsable de la tecnología
+          </p>
+
+          {/* Separador decorativo */}
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: 40 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            style={{
+              width: '40px',
+              height: '3px',
+              background: '#7F77DD',
+              borderRadius: '2px',
+              display: 'block',
+              margin: '6px auto 20px auto'
+            }}
+          />
+        </motion.div>
+
+        {/* GRID DE TARJETAS - 3 columnas en desktop */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35 }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '12px',
+            '@media (max-width: 640px)': {
+              gridTemplateColumns: 'repeat(2, 1fr)'
+            },
+            '@media (max-width: 400px)': {
+              gridTemplateColumns: '1fr'
+            }
+          }}
+          className="grid grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-3"
+        >
+          {importanceItems.map((item, index) => (
             <motion.div
               key={item.title}
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: index * 0.08, type: 'spring', stiffness: 200, damping: 20 }}
-              whileHover={{ scale: 1.05, y: -8 }}
-              className={`rounded-2xl p-6 shadow-lg transition-all cursor-pointer ${
-                darkMode ? 'bg-slate-800 hover:bg-slate-750' : 'bg-white hover:shadow-xl'
-              }`}
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.08 }}
+              whileHover={{ scale: 1.02 }}
+              style={{
+                background: '#ffffff',
+                border: '1px solid rgba(0,0,0,0.08)',
+                borderRadius: '14px',
+                padding: '16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#F8F7FF';
+                e.currentTarget.style.borderColor = '#AFA9EC';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#ffffff';
+                e.currentTarget.style.borderColor = 'rgba(0,0,0,0.08)';
+              }}
             >
-              <motion.div
-                whileHover={{ rotate: 10, scale: 1.1 }}
-                className={`inline-flex items-center justify-center w-14 h-14 rounded-xl ${colors.bg} mb-4`}
+              {/* Ícono - 40×40px */}
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '10px',
+                  background: item.bgColor,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  fontSize: '24px',
+                  marginBottom: '4px'
+                }}
               >
-                <Icon className={`w-7 h-7 ${colors.text}`} />
-              </motion.div>
-              
-              <h3 className={`font-bold text-lg mb-2 ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                {item.icon}
+              </div>
+
+              {/* Título - sentence case */}
+              <h3
+                style={{
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  color: '#12163A',
+                  margin: '0',
+                  fontFamily: "'Plus Jakarta Sans', sans-serif"
+                }}
+              >
                 {item.title}
               </h3>
-              
-              <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+
+              {/* Descripción */}
+              <p
+                style={{
+                  fontSize: '12px',
+                  color: '#666',
+                  lineHeight: '1.55',
+                  marginTop: '4px',
+                  margin: '0'
+                }}
+              >
                 {item.description}
               </p>
             </motion.div>
-          );
-        })}
-      </motion.div>
-
-      {/* Summary Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className={`mt-8 p-6 md:p-8 rounded-2xl text-center ${
-          darkMode 
-            ? 'bg-gradient-to-r from-blue-900/50 to-emerald-900/50 border border-blue-800' 
-            : 'bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200'
-        }`}
-      >
-        <motion.div
-          className="mb-4"
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-        >
-          <Sparkles className={`w-8 h-8 mx-auto ${
-            darkMode ? 'text-yellow-400' : 'text-yellow-500'
-          }`} />
+          ))}
         </motion.div>
-        <p className={`text-lg font-medium ${darkMode ? 'text-white' : 'text-slate-800'}`}>
-          Un uso responsable de la tecnología potencia nuestras capacidades y mejora nuestra calidad de vida
-        </p>
-      </motion.div>
-    </SectionWrapper>
+
+        {/* BLOQUE DE CITA FINAL */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.4 }}
+          style={{
+            background: '#EEEDFE',
+            borderLeft: '4px solid #7F77DD',
+            borderRadius: '0 10px 10px 0',
+            padding: '16px 20px',
+            marginTop: '20px'
+          }}
+        >
+          <p
+            style={{
+              fontSize: '14px',
+              fontWeight: '600',
+              color: '#3C3489',
+              lineHeight: '1.6',
+             textAlign: 'left',
+             margin: '0',
+             fontFamily: "'Plus Jakarta Sans', sans-serif"
+           }}
+         >
+           Un uso responsable de la tecnología potencia nuestras capacidades y mejora nuestra calidad de vida
+         </p>
+       </motion.div>
+
+       {/* ========== QUIZ ========== */}
+       {!showQuiz ? (
+         <QuizCTA onQuizClick={() => setShowQuiz(true)} darkMode={darkMode} />
+       ) : (
+         <MicroQuiz
+           questions={quizQuestions}
+           darkMode={darkMode}
+           title="Quiz - Importancia"
+         />
+       )}
+      </div>
+    </div>
   );
 }

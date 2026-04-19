@@ -18,84 +18,100 @@ export default function PageNavigation({ currentPage, totalPages, onPageChange, 
   const isLastPage = currentPage === totalPages - 1;
 
   return (
-    <motion.div 
-      initial={{ y: 100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="fixed bottom-0 left-0 right-0 z-50"
+    <div
+      style={{
+        position: 'fixed',
+        bottom: '0',
+        left: '0',
+        width: '100%',
+        zIndex: '100',
+        background: darkMode ? '#0f172a' : '#ffffff',
+        borderTop: '1px solid rgba(0,0,0,0.08)',
+        padding: '12px 24px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}
     >
-      <div className={`backdrop-blur-md border-t ${
-        darkMode 
-          ? 'bg-slate-900/80 border-slate-700' 
-          : 'bg-white/80 border-slate-200'
-      }`}>
-        <div className="w-full px-4 md:px-6">
-          <div className="max-w-4xl mx-auto py-5">
-            <div className="flex justify-between items-center gap-4">
-            {/* Previous Button */}
-            <motion.button
-              onClick={goToPrevious}
-              disabled={isFirstPage}
-              whileHover={!isFirstPage ? { scale: 1.05, x: -4 } : {}}
-              whileTap={!isFirstPage ? { scale: 0.95 } : {}}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold transition-all ${
-                isFirstPage
-                  ? 'opacity-40 cursor-not-allowed'
-                  : darkMode
-                    ? 'bg-slate-800 text-white hover:bg-slate-700 shadow-lg'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-md'
-              }`}
-            >
-              <ChevronLeft size={20} />
-              <span className="hidden sm:inline">Anterior</span>
-            </motion.button>
+      {/* Botón ‹ Anterior */}
+      <motion.button
+        onClick={goToPrevious}
+        disabled={isFirstPage}
+        whileHover={!isFirstPage ? { scale: 1.05 } : {}}
+        whileTap={!isFirstPage ? { scale: 0.95 } : {}}
+        style={{
+          background: 'transparent',
+          border: `1px solid ${isFirstPage ? 'rgba(0,0,0,0.08)' : 'rgba(0,0,0,0.15)'}`,
+          borderRadius: '20px',
+          padding: '8px 18px',
+          fontSize: '13px',
+          color: isFirstPage ? '#aaa' : '#8539a3',
+          cursor: isFirstPage ? 'not-allowed' : 'pointer',
+          opacity: isFirstPage ? 0.4 : 1,
+          transition: 'background 0.15s ease, color 0.15s ease'
+        }}
+        onMouseEnter={(e) => {
+          if (!isFirstPage) e.target.style.background = '#F4F6FB';
+        }}
+        onMouseLeave={(e) => {
+          e.target.style.background = 'transparent';
+        }}
+        aria-label="Ir a la sección anterior"
+      >
+        ‹ Anterior
+      </motion.button>
 
-            {/* Progress Dots */}
-            <motion.div 
-              className="flex gap-2 flex-wrap justify-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              {Array.from({ length: totalPages }).map((_, index) => (
-                <motion.button
-                  key={index}
-                  onClick={() => onPageChange(index)}
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.9 }}
-                  className={`rounded-full transition-all ${
-                    index === currentPage
-                      ? 'w-4 h-4 bg-gradient-to-r from-blue-500 to-emerald-500 shadow-lg'
-                      : darkMode
-                        ? 'w-3 h-3 bg-slate-600 hover:bg-slate-500'
-                        : 'w-3 h-3 bg-slate-300 hover:bg-slate-400'
-                  }`}
-                  title={`Ir a sección ${index + 1}`}
-                />
-              ))}
-            </motion.div>
-
-            {/* Next Button */}
-            <motion.button
-              onClick={goToNext}
-              disabled={isLastPage}
-              whileHover={!isLastPage ? { scale: 1.05, x: 4 } : {}}
-              whileTap={!isLastPage ? { scale: 0.95 } : {}}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold transition-all ${
-                isLastPage
-                  ? 'opacity-40 cursor-not-allowed'
-                  : darkMode
-                    ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:from-blue-700 hover:to-blue-600 shadow-lg'
-                    : 'bg-gradient-to-r from-blue-500 to-emerald-500 text-white hover:from-blue-600 hover:to-emerald-600 shadow-md'
-              }`}
-            >
-              <span className="hidden sm:inline">Siguiente</span>
-              <ChevronRight size={20} />
-            </motion.button>
-            </div>
-          </div>
-        </div>
+      {/* Puntos de sección - Centro */}
+      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+        {Array.from({ length: totalPages }).map((_, index) => (
+          <motion.button
+            key={index}
+            onClick={() => onPageChange(index)}
+            whileHover={{ scale: 1.3 }}
+            whileTap={{ scale: 0.8 }}
+            style={{
+              width: '7px',
+              height: '7px',
+              background: index === currentPage ? '#7F77DD' : '#ccc',
+              border: 'none',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              transition: 'background 0.15s ease'
+            }}
+            aria-label={`Ir a sección ${index + 1}`}
+            aria-current={index === currentPage ? 'page' : undefined}
+            title={`Sección ${index + 1}`}
+          />
+        ))}
       </div>
-    </motion.div>
+
+      {/* Botón Siguiente › */}
+      <motion.button
+        onClick={goToNext}
+        disabled={isLastPage}
+        whileHover={!isLastPage ? { scale: 1.05 } : {}}
+        whileTap={!isLastPage ? { scale: 0.95 } : {}}
+        style={{
+          background: isLastPage ? '#ccc' : '#7F77DD',
+          color: 'white',
+          border: 'none',
+          borderRadius: '20px',
+          padding: '8px 20px',
+          fontSize: '13px',
+          cursor: isLastPage ? 'not-allowed' : 'pointer',
+          opacity: isLastPage ? 0.4 : 1,
+          transition: 'background 0.15s ease'
+        }}
+        onMouseEnter={(e) => {
+          if (!isLastPage) e.target.style.background = '#534AB7';
+        }}
+        onMouseLeave={(e) => {
+          if (!isLastPage) e.target.style.background = '#7F77DD';
+        }}
+        aria-label="Ir a la siguiente sección"
+      >
+        Siguiente ›
+      </motion.button>
+    </div>
   );
 }

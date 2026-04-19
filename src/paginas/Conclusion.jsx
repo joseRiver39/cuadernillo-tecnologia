@@ -1,214 +1,231 @@
 import { motion } from 'framer-motion';
-import { PartyPopper, Sparkles, Lightbulb, Heart, Trophy, Zap, Star } from 'lucide-react';
 import SectionWrapper from '../componentes/SectionWrapper';
 
 export default function Conclusion({ darkMode }) {
+  const items = [
+    {
+      emoji: '💡',
+      title: 'Conocimiento',
+      description: 'Dominas los riesgos y beneficios digitales',
+      bgColor: '#FEF3C7'
+    },
+    {
+      emoji: '❤️',
+      title: 'Compromiso',
+      description: 'Sellaste un pacto de honor familiar',
+      bgColor: '#FCE7F3'
+    },
+    {
+      emoji: '🏆',
+      title: 'Dominio',
+      description: 'Estás listo para liderar con el ejemplo',
+      bgColor: '#D1FAE5'
+    }
+  ];
+
   return (
     <SectionWrapper
       title="Conclusión"
-      subtitle="El camino hacia una vida digital saludable"
-      icon={PartyPopper}
-      iconColor="emerald"
+      subtitle="Tu viaje hacia una vida digital saludable"
       darkMode={darkMode}
     >
-      {/* Main Message */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className={`rounded-3xl p-8 md:p-10 ${
-          darkMode ? 'bg-slate-800' : 'bg-white'
-        } shadow-2xl border-2 ${
-          darkMode ? 'border-emerald-700/50' : 'border-emerald-200'
-        } mb-8`}
-      >
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-            className="inline-flex items-center justify-center w-28 h-28 rounded-full bg-gradient-to-br from-emerald-500 via-cyan-500 to-blue-500 mb-6 shadow-xl"
-          >
-            <Sparkles className="w-14 h-14 text-white" />
-          </motion.div>
-          
-          <motion.h3
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className={`text-3xl md:text-4xl font-bold mb-4 ${
-              darkMode ? 'text-white' : 'text-slate-800'
-            }`}
-          >
-            ¡Felicidades por completar el cuadernillo!
-          </motion.h3>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className={`text-lg leading-relaxed ${
-              darkMode ? 'text-slate-300' : 'text-slate-700'
-            }`}
-          >
-            Ahora tienes las herramientas necesarias para usar la tecnología de manera 
-            responsable y crear hábitos digitales saludables en tu familia.
-          </motion.p>
-        </div>
-      </motion.div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        {/* Main Celebration Card */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          style={{
+            background: '#ffffff',
+            border: '1px solid rgba(0,0,0,0.08)',
+            borderRadius: '14px',
+            padding: '24px',
+            textAlign: 'center'
+          }}
+        >
+          <div style={{ fontSize: '40px', marginBottom: '12px' }}>✨</div>
 
-      {/* Key Points Grid */}
-      <motion.div
-        className="grid md:grid-cols-3 gap-5 mb-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ staggerChildren: 0.1, delayChildren: 0.4 }}
-      >
-        {[
-          { icon: Lightbulb, title: 'Conocimiento', color: 'yellow', desc: 'Aprendiste sobre los riesgos y beneficios' },
-          { icon: Heart, title: 'Compromiso', color: 'rose', desc: 'Te comprometiste con cambios positivos' },
-          { icon: Trophy, title: 'Acción', color: 'amber', desc: 'Ahora es momento de implementar' },
-        ].map((item, i) => {
-          const Icon = item.icon;
-          const colorMap = {
-            yellow: 'from-yellow-400 to-orange-400',
-            rose: 'from-rose-400 to-pink-400',
-            amber: 'from-amber-400 to-orange-400',
-          };
-          
-          return (
+          <h3
+            style={{
+              fontSize: '18px',
+              fontWeight: '700',
+              color: '#12163A',
+              marginBottom: '8px',
+              fontFamily: "'Plus Jakarta Sans', sans-serif"
+            }}
+          >
+            ¡Misión completada!
+          </h3>
+
+          <p
+            style={{
+              fontSize: '12px',
+              color: '#666',
+              lineHeight: '1.55',
+              margin: '0'
+            }}
+          >
+            Has recorrido todo el cuadernillo y ahora posees el conocimiento para transformar la tecnología de un obstáculo a un aliado para tu bienestar y el de tu familia.
+          </p>
+        </motion.div>
+
+        {/* Impact Grid - 3 columns */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+          {items.map((item, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 0.4 + i * 0.1, type: 'spring' }}
-              whileHover={{ scale: 1.05, y: -8 }}
-              className={`p-6 rounded-2xl text-center transition-all ${
-                darkMode ? 'bg-slate-800 hover:bg-slate-750' : 'bg-white hover:shadow-lg'
-              } shadow-lg`}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 + i * 0.1 }}
+              style={{
+                background: '#ffffff',
+                border: '1px solid rgba(0,0,0,0.08)',
+                borderRadius: '14px',
+                padding: '16px',
+                textAlign: 'center',
+                transition: 'all 0.15s ease',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = '#AFA9EC';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(0,0,0,0.08)';
+              }}
             >
-              <motion.div
-                whileHover={{ rotate: 10, scale: 1.2 }}
-                className={`inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br ${colorMap[item.color]} mb-4`}
+              <div
+                style={{
+                  fontSize: '32px',
+                  marginBottom: '8px',
+                  backgroundColor: item.bgColor,
+                  width: '48px',
+                  height: '48px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '10px',
+                  margin: '0 auto 8px'
+                }}
               >
-                <Icon className="w-8 h-8 text-white" />
-              </motion.div>
-              <h3 className={`font-bold text-lg mb-2 ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                {item.emoji}
+              </div>
+              <h4
+                style={{
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  color: '#12163A',
+                  margin: '0 0 4px 0',
+                  fontFamily: "'Plus Jakarta Sans', sans-serif"
+                }}
+              >
                 {item.title}
-              </h3>
-              <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                {item.desc}
+              </h4>
+              <p
+                style={{
+                  fontSize: '12px',
+                  color: '#666',
+                  lineHeight: '1.55',
+                  margin: '0'
+                }}
+              >
+                {item.description}
               </p>
             </motion.div>
-          );
-        })}
-      </motion.div>
+          ))}
+        </div>
 
-      {/* Final Message */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
-        className={`p-8 rounded-2xl text-center mb-8 ${
-          darkMode 
-            ? 'bg-gradient-to-r from-emerald-900/50 to-cyan-900/50 border border-emerald-800' 
-            : 'bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-300'
-        }`}
-      >
+        {/* Final Reminder Banner */}
         <motion.div
-          animate={{ rotate: [0, 5, -5, 0] }}
-          transition={{ duration: 3, repeat: Infinity }}
-          className="mb-4"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          style={{
+            background: '#ffffff',
+            border: '1px solid rgba(0,0,0,0.08)',
+            borderRadius: '14px',
+            padding: '16px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '12px'
+          }}
         >
-          <Zap className={`w-8 h-8 mx-auto ${
-            darkMode ? 'text-yellow-400' : 'text-yellow-500'
-          }`} />
-        </motion.div>
-        
-        <p className={`text-lg font-bold mb-3 ${
-          darkMode ? 'text-white' : 'text-slate-800'
-        }`}>
-          Recuerda
-        </p>
-        
-        <p className={`text-base leading-relaxed ${
-          darkMode ? 'text-slate-300' : 'text-slate-700'
-        }`}>
-          La tecnología es una herramienta poderosa que puede mejorar nuestras vidas cuando 
-          la usamos de manera consciente y equilibrada. El cambio comienza con pequeños pasos, 
-          así que <strong>¡comienza hoy mismo!</strong>
-        </p>
-      </motion.div>
-
-      {/* Next Steps */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8 }}
-        className={`p-6 rounded-2xl mb-8 ${
-          darkMode 
-            ? 'bg-slate-800 border border-slate-700' 
-            : 'bg-blue-50 border border-blue-200'
-        }`}
-      >
-        <div className="flex items-start gap-4">
-          <Star className={`w-6 h-6 flex-shrink-0 mt-1 ${
-            darkMode ? 'text-blue-400' : 'text-blue-600'
-          }`} />
+          <div style={{ fontSize: '24px', flexShrink: 0, marginTop: '2px' }}>⚡</div>
           <div>
-            <p className={`font-bold text-lg mb-3 ${
-              darkMode ? 'text-white' : 'text-slate-800'
-            }`}>
-              Próximos pasos recomendados
+            <h4
+              style={{
+                fontSize: '13px',
+                fontWeight: '600',
+                color: '#12163A',
+                margin: '0 0 4px 0',
+                fontFamily: "'Plus Jakarta Sans', sans-serif"
+              }}
+            >
+              Recuerda siempre
+            </h4>
+            <p
+              style={{
+                fontSize: '12px',
+                color: '#666',
+                lineHeight: '1.55',
+                margin: '0'
+              }}
+            >
+              La tecnología es una extensión de nuestras capacidades, no un sustituto de nuestra humanidad. El cambio duradero comienza con pequeñas acciones conscientes. <strong>¡Mantén vuestro compromiso vivo!</strong>
             </p>
-            <ul className={`space-y-2 text-sm ${
-              darkMode ? 'text-slate-400' : 'text-slate-700'
-            }`}>
-              <li>✓ Comparte lo aprendido con tu familia</li>
-              <li>✓ Implementa las reglas que creaste</li>
-              <li>✓ Busca apoyo en plataformas educativas</li>
-              <li>✓ Revisa tu progreso mensualmente</li>
-            </ul>
+          </div>
+        </motion.div>
+
+        {/* Footer / Credits */}
+        <div style={{ paddingTop: '16px', borderTop: '1px solid rgba(0,0,0,0.06)', textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '12px', fontSize: '24px' }}>
+            {['🎉', '📱', '💻', '🌐', '✨'].map((e, i) => (
+              <motion.span
+                key={i}
+                animate={{ y: [0, -15, 0] }}
+                transition={{ duration: 2, repeat: Infinity, delay: i * 0.2 }}
+              >
+                {e}
+              </motion.span>
+            ))}
+          </div>
+
+          <div style={{ marginTop: '12px' }}>
+            <p
+              style={{
+                fontSize: '10px',
+                fontWeight: '600',
+                color: '#888',
+                textTransform: 'uppercase',
+                margin: '0 0 4px 0',
+                letterSpacing: '0.5px'
+              }}
+            >
+              Creado con pasión por
+            </p>
+            <h5
+              style={{
+                fontSize: '14px',
+                fontWeight: '700',
+                color: '#12163A',
+                margin: '0 0 4px 0',
+                fontFamily: "'Plus Jakarta Sans', sans-serif"
+              }}
+            >
+              José Antonio Rivera Urbina
+            </h5>
+            <p
+              style={{
+                fontSize: '11px',
+                fontWeight: '600',
+                color: '#0050d5',
+                margin: '0'
+              }}
+            >
+              UNAD - 2026
+            </p>
           </div>
         </div>
-      </motion.div>
-
-      {/* Author Info */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.9 }}
-        className="text-center space-y-2"
-      >
-        <p className={`text-sm ${darkMode ? 'text-slate-500' : 'text-slate-500'}`}>
-          Material educativo creado por
-        </p>
-        <p className={`text-lg font-bold ${
-          darkMode ? 'text-slate-300' : 'text-slate-800'
-        }`}>
-          José Antonio Rivera Urbina
-        </p>
-        <p className={`text-sm ${
-          darkMode ? 'text-slate-600' : 'text-slate-400'
-        }`}>
-          UNAD - 2026
-        </p>
-      </motion.div>
-
-      {/* Celebration */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.5 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1 }}
-        className="text-center mt-8"
-      >
-        <motion.div
-          animate={{ y: [0, -10, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          className="text-5xl"
-        >
-          🎉 📱 💻 🌐 ✨
-        </motion.div>
-      </motion.div>
+      </div>
     </SectionWrapper>
   );
-}
+}

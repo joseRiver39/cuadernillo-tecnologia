@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { ExternalLink, Play, GraduationCap, Award, BookOpen, MonitorPlay, School, Sparkles } from 'lucide-react';
 import SectionWrapper from '../componentes/SectionWrapper';
 
 const platforms = [
@@ -8,8 +7,9 @@ const platforms = [
     name: 'YouTube',
     description: 'Miles de canales educativos con contenido sobre tecnología, ciencia, matemáticas y más.',
     url: 'https://www.youtube.com',
-    icon: Play,
-    color: 'red',
+    emoji: '▶️',
+    color: '#FF0000',
+    bgColor: '#FFE5E5',
     features: ['Tutoriales', 'Cursos', 'Conferencias'],
     rating: '4.8',
   },
@@ -18,8 +18,9 @@ const platforms = [
     name: 'Khan Academy',
     description: 'Plataforma gratuita con cursos de matemáticas, ciencias, programación y más.',
     url: 'https://es.khanacademy.org',
-    icon: GraduationCap,
-    color: 'green',
+    emoji: '📚',
+    color: '#10B981',
+    bgColor: '#E1F5EE',
     features: ['Gratis', 'Sin anuncios', 'Certificados'],
     rating: '4.9',
   },
@@ -28,8 +29,9 @@ const platforms = [
     name: 'Coursera',
     description: 'Cursos universitarios online de las mejores universidades del mundo.',
     url: 'https://www.coursera.org',
-    icon: Award,
-    color: 'blue',
+    emoji: '🎓',
+    color: '#3B82F6',
+    bgColor: '#E6F1FB',
     features: ['Carreras', 'Especializaciones', 'Certificados'],
     rating: '4.7',
   },
@@ -38,8 +40,9 @@ const platforms = [
     name: 'Platzi',
     description: 'La plataforma de educación tecnológica en español más grande de Latinoamérica.',
     url: 'https://platzi.com',
-    icon: School,
-    color: 'orange',
+    emoji: '🚀',
+    color: '#F97316',
+    bgColor: '#FED7AA',
     features: ['Cursos de tecnología', 'Rutas de aprendizaje', 'Comunidad'],
     rating: '4.8',
   },
@@ -48,8 +51,9 @@ const platforms = [
     name: 'Google Classroom',
     description: 'Herramienta gratuita para gestionar tareas y comunicación educativa.',
     url: 'https://classroom.google.com',
-    icon: MonitorPlay,
-    color: 'purple',
+    emoji: '🏫',
+    color: '#A855F7',
+    bgColor: '#EDE9FE',
     features: ['Tareas', 'Calificaciones', 'Comunicación'],
     rating: '4.6',
   },
@@ -58,140 +62,209 @@ const platforms = [
     name: 'Duolingo',
     description: 'Aprende idiomas de forma divertida y gratuita con gamificación.',
     url: 'https://es.duolingo.com',
-    icon: BookOpen,
-    color: 'emerald',
+    emoji: '🦉',
+    color: '#059669',
+    bgColor: '#E1F5EE',
     features: ['Idiomas', 'Gamificación', 'Diario'],
     rating: '4.7',
   },
 ];
-
-const colorClasses = {
-  red: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
-  green: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
-  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
-  orange: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400',
-  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400',
-  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400',
-};
-
 export default function EducationalTools({ darkMode }) {
   return (
     <SectionWrapper
-      title="Herramientas Educativas"
+      title="Herramientas educativas"
       subtitle="Plataformas gratuitas para aprender y crecer"
       darkMode={darkMode}
     >
-      <motion.div 
-        className="grid md:grid-cols-2 gap-5"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ staggerChildren: 0.08, delayChildren: 0.1 }}
+      <motion.div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: '12px'
+        }}
       >
-        {platforms.map((platform, index) => {
-          const Icon = platform.icon;
-          const colors = colorClasses[platform.color];
-          
-          return (
-            <motion.a
-              key={platform.id}
-              href={platform.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: index * 0.08, type: 'spring', stiffness: 200 }}
-              whileHover={{ scale: 1.04, y: -8 }}
-              whileTap={{ scale: 0.98 }}
-              className={`block rounded-2xl p-6 shadow-lg transition-all border hover:border-opacity-100 ${
-                darkMode 
-                  ? 'bg-slate-800 border-slate-700 hover:bg-slate-750 hover:shadow-xl' 
-                  : 'bg-white border-slate-200 hover:shadow-xl'
-              }`}
+        {platforms.map((platform, index) => (
+          <motion.a
+            key={platform.id}
+            href={platform.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            initial={{ opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.08 }}
+            whileHover={{ scale: 1.02 }}
+            style={{
+              background: '#ffffff',
+              border: '1px solid rgba(0,0,0,0.08)',
+              borderRadius: '14px',
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+              textDecoration: 'none'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#F8F7FF';
+              e.currentTarget.style.borderColor = '#AFA9EC';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = '#ffffff';
+              e.currentTarget.style.borderColor = 'rgba(0,0,0,0.08)';
+            }}
+          >
+            {/* Icon with background */}
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '10px',
+                background: platform.bgColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                fontSize: '24px',
+                marginBottom: '4px'
+              }}
             >
-              <div className="flex items-start gap-4 mb-4">
-                <motion.div
-                  whileHover={{ rotate: 10, scale: 1.1 }}
-                  className={`flex-shrink-0 p-3 rounded-xl ${colors}`}
+              {platform.emoji}
+            </div>
+
+            {/* Title */}
+            <h3
+              style={{
+                fontSize: '13px',
+                fontWeight: '600',
+                color: '#12163A',
+                margin: '0',
+                fontFamily: "'Plus Jakarta Sans', sans-serif"
+              }}
+            >
+              {platform.name}
+            </h3>
+
+            {/* Description */}
+            <p
+              style={{
+                fontSize: '12px',
+                color: '#666',
+                lineHeight: '1.55',
+                marginTop: '4px',
+                margin: '0'
+              }}
+            >
+              {platform.description}
+            </p>
+
+            {/* Features */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+              {platform.features.map((f) => (
+                <span
+                  key={f}
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: '600',
+                    color: platform.color,
+                    backgroundColor: platform.bgColor,
+                    padding: '4px 8px',
+                    borderRadius: '6px',
+                    textTransform: 'uppercase'
+                  }}
                 >
-                  <Icon className="w-7 h-7" />
-                </motion.div>
-                
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className={`font-bold text-lg ${darkMode ? 'text-white' : 'text-slate-800'}`}>
-                      {platform.name}
-                    </h3>
-                    <motion.div
-                      whileHover={{ scale: 1.2 }}
-                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${colors}`}
-                    >
-                      ⭐ {platform.rating}
-                    </motion.div>
-                  </div>
-                  
-                  <p className={`text-sm mb-4 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                    {platform.description}
-                  </p>
-                </div>
-              </div>
+                  {f}
+                </span>
+              ))}
+            </div>
 
-              {/* Features Tags */}
-              <div className="flex flex-wrap gap-2 mb-4">
-                {platform.features.map((feature) => (
-                  <motion.span 
-                    key={feature}
-                    whileHover={{ scale: 1.1 }}
-                    className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
-                      darkMode 
-                        ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' 
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {feature}
-                  </motion.span>
-                ))}
-              </div>
-
-              {/* CTA Button */}
-              <motion.div
-                className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold transition-all ${colors}`}
-                whileHover={{ scale: 1.05 }}
+            {/* Rating Badge */}
+            <div
+              style={{
+                marginTop: '12px',
+                paddingTop: '12px',
+                borderTop: '1px solid rgba(0,0,0,0.06)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: '600',
+                  color: platform.color,
+                  backgroundColor: platform.bgColor,
+                  padding: '4px 8px',
+                  borderRadius: '6px'
+                }}
               >
-                <ExternalLink className="w-4 h-4" />
-                <span>Visitar plataforma</span>
-              </motion.div>
-            </motion.a>
-          );
-        })}
+                ⭐ {platform.rating}
+              </span>
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontWeight: '600',
+                  color: '#0050d5'
+                }}
+              >
+                Ir → 
+              </span>
+            </div>
+          </motion.a>
+        ))}
       </motion.div>
 
       {/* Tip Card */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className={`mt-8 p-6 md:p-8 rounded-2xl ${
-          darkMode 
-            ? 'bg-gradient-to-r from-blue-900/50 to-purple-900/50 border border-blue-800' 
-            : 'bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200'
-        }`}
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ delay: 0.4, duration: 0.6 }}
+        style={{
+          background: '#ffffff',
+          border: '1px solid rgba(0,0,0,0.08)',
+          borderRadius: '14px',
+          padding: '16px',
+          marginTop: '20px'
+        }}
       >
-        <div className="flex items-start gap-4">
-          <motion.div
-            animate={{ rotate: [0, 10, -10, 0] }}
-            transition={{ duration: 3, repeat: Infinity }}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              fontSize: '24px',
+              width: '40px',
+              height: '40px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
           >
-            <Sparkles className={`w-6 h-6 flex-shrink-0 ${
-              darkMode ? 'text-yellow-400' : 'text-yellow-500'
-            }`} />
-          </motion.div>
+            💡
+          </div>
           <div>
-            <p className={`font-bold text-lg mb-2 ${darkMode ? 'text-white' : 'text-slate-800'}`}>
-              Consejo Importante
-            </p>
-            <p className={`${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-              Explora estas plataformas junto con tu familia y descubre nuevas formas de aprender juntos. 
-              Pueden establecer metas de aprendizaje compartidas.
+            <h4
+              style={{
+                fontSize: '13px',
+                fontWeight: '600',
+                color: '#12163A',
+                margin: '0 0 4px 0',
+                fontFamily: "'Plus Jakarta Sans', sans-serif"
+              }}
+            >
+              Consejo de TechGuide
+            </h4>
+            <p
+              style={{
+                fontSize: '12px',
+                color: '#666',
+                lineHeight: '1.55',
+                margin: '0'
+              }}
+            >
+              Explora estas plataformas junto con tu familia y descubre nuevas formas de aprender juntos. Pueden establecer metas de aprendizaje compartidas para motivarse mutuamente.
             </p>
           </div>
         </div>

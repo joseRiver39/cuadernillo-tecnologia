@@ -1,31 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  /* Colores Primarios */
-  --primary: #3b82f6;
-  --primary-dark: #1e40af;
-  --primary-light: #dbeafe;
+  /* Marca Base */
+  --primary: #0050d5;
+  --secondary: #8539a3;
+  --tertiary: #00647b;
+  --error: #b31b25;
   
-  /* Colores Secundarios */
-  --secondary: #10b981;
-  --secondary-dark: #059669;
-  --secondary-light: #d1fae5;
-  
-  /* Colores de Alerta */
+  /* Superficies y Variantes */
+  --background: #f5f7f9;
+  --on-background: #2c2f31;
+  --surface: #f5f7f9;
+  --on-surface: #2c2f31;
+  --on-surface-variant: #595c5e;
+  --surface-container-highest: #d9dde0;
+  --surface-container-low: #eef1f3;
+  --outline-variant: #abadaf;
+
+  /* Legacy Compat (opcional) */
   --warning: #f59e0b;
   --danger: #ef4444;
   --success: #10b981;
-  
-  /* Sombras Personalizadas */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  
-  /* Efectos Blur */
-  --blur-sm: blur(4px);
-  --blur-md: blur(12px);
-  --blur-lg: blur(20px);
 }
 
 * {
@@ -39,15 +34,96 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Manrope', 'Inter', -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  line-height: 1.6;
 }
 
-/* Estilos personalizados */
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+}
+
+.bg-surface { background-color: var(--surface); }
+.text-on-surface { color: var(--on-surface); }
+.text-on-surface-variant { color: var(--on-surface-variant); }
+.text-primary { color: var(--primary); }
+.text-secondary { color: var(--secondary); }
+.bg-primary { background-color: var(--primary); }
+.bg-secondary { background-color: var(--secondary); }
+
+/* ────────────────────────────────────────
+   FONDO PRINCIPAL — #F4F6FB
+──────────────────────────────────────── */
+body {
+  background-color: #F4F6FB;
+}
+
+.dark body {
+  background-color: #0f172a;
+}
+
+.app-bg-light {
+  background-color: #F4F6FB;
+  min-height: 100vh;
+}
+
+.app-bg-dark {
+  background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 40%, #0f172a 100%);
+  min-height: 100vh;
+}
+
+/* ────────────────────────────────────────
+   GLASS PANEL — efecto premium
+──────────────────────────────────────── */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.05),
+    0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 
+    0 10px 50px rgba(0, 0, 0, 0.4),
+    0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ────────────────────────────────────────
+   SCROLLBAR
+──────────────────────────────────────── */
 @layer components {
-  /* Scroll suave */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -65,15 +141,20 @@ body {
     @apply bg-slate-400 dark:bg-slate-600;
   }
 
-  /* Selección de texto */
   ::selection {
     @apply bg-blue-500 text-white;
   }
 
-  /* Input focus ring personalizado */
   input:focus,
   textarea:focus,
   select:focus {
     outline: none;
   }
+
+  /* Focus visible para accesibilidad */
+  *:focus-visible {
+    outline: 2px solid #8539a3;
+    outline-offset: 2px;
+  }
 }
+
