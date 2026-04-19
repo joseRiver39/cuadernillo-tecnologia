@@ -39,10 +39,10 @@ export default function Introduction({ darkMode, readingTime = 5 }) {
       caption: 'La tecnología en el entorno laboral y educativo'
     },
     {
-      src: 'https://images.unsplash.com/photo-1522202176988-66f252caad12?w=600&h=400&fit=crop',
-      alt: 'Estudiantes colaborando',
-      caption: 'Herramientas digitales para la colaboración'
-    },
+      src: 'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=600',
+      alt: 'Reunión con herramientas digitales',
+      caption: 'Uso de plataformas digitales en equipo'
+     },
     {
       src: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop',
       alt: 'Tecnología innovadora',
