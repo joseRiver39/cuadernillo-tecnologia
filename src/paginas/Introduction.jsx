@@ -39,7 +39,7 @@ export default function Introduction({ darkMode, readingTime = 5 }) {
       caption: 'La tecnología en el entorno laboral y educativo'
     },
     {
-      src: 'https://images.unsplash.com/photo-1573141574157-25c591f0f96d?w=600&h=400&fit=crop',
+      src: 'https://images.unsplash.com/photo-1522202176988-66f252caad12?w=600&h=400&fit=crop',
       alt: 'Estudiantes colaborando',
       caption: 'Herramientas digitales para la colaboración'
     },
