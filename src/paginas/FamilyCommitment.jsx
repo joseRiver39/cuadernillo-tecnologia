@@ -309,7 +309,7 @@ export default function FamilyCommitment() {
                       type="text"
                       value={nombre}
                       onChange={(e) => setNombre(e.target.value)}
-                      placeholder={tipo === 'familia' ? 'Ej: Familia Rivera Urbina' : 'Ej: María González'}
+                      placeholder={tipo === 'familia' ? 'Ej: Familia Rivera ' : 'Ej: María Rivera'}
                       style={{
                         width: '100%',
                         padding: '10px 14px',

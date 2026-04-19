@@ -13,12 +13,12 @@ const fadeUp = {
 };
 
 const featureCards = [
-  { Icon: Shield,         color: '#3b82f6', bg: '#eff6ff', label: 'Salud Digital',     desc: 'Protege la visión, postura y bienestar emocional en entornos hiperconectados.' },
-  { Icon: ShieldCheck,    color: '#a855f7', bg: '#faf5ff', label: 'Seguridad',          desc: 'Configura el entorno digital familiar de forma segura y confiable.' },
-  { Icon: Brain,          color: '#06b6d4', bg: '#ecfeff', label: 'Conciencia',         desc: 'Identifica y gestiona el consumo impulsivo de contenido digital.' },
-  { Icon: HeartHandshake, color: '#f43f5e', bg: '#fff1f2', label: 'Retos en Familia',  desc: 'Actividades semanales para desconectar y fortalecer los vínculos.' },
-  { Icon: Zap,            color: '#f59e0b', bg: '#fffbeb', label: 'Hábitos Digitales', desc: 'Construye rutinas tecnológicas saludables desde hoy mismo.' },
-  { Icon: Users,          color: '#10b981', bg: '#ecfdf5', label: 'Uso Familiar',       desc: 'Guías adaptadas para cada integrante de tu familia.' },
+  { Icon: Shield, color: '#3b82f6', bg: '#eff6ff', label: 'Salud Digital', desc: 'Protege la visión, postura y bienestar emocional en entornos hiperconectados.' },
+  { Icon: ShieldCheck, color: '#a855f7', bg: '#faf5ff', label: 'Seguridad', desc: 'Configura el entorno digital familiar de forma segura y confiable.' },
+  { Icon: Brain, color: '#06b6d4', bg: '#ecfeff', label: 'Conciencia', desc: 'Identifica y gestiona el consumo impulsivo de contenido digital.' },
+  { Icon: HeartHandshake, color: '#f43f5e', bg: '#fff1f2', label: 'Retos en Familia', desc: 'Actividades semanales para desconectar y fortalecer los vínculos.' },
+  { Icon: Zap, color: '#f59e0b', bg: '#fffbeb', label: 'Hábitos Digitales', desc: 'Construye rutinas tecnológicas saludables desde hoy mismo.' },
+  { Icon: Users, color: '#10b981', bg: '#ecfdf5', label: 'Uso Familiar', desc: 'Guías adaptadas para cada integrante de tu familia.' },
 ];
 
 const GRAD = 'linear-gradient(135deg, #0050d5 0%, #8539a3 100%)';
