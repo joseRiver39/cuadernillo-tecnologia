@@ -1,31 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
-import SectionWrapper from '../componentes/SectionWrapper';
 
-export default function FamilyCommitment({ darkMode }) {
+export default function FamilyCommitment() {
   const [tipo, setTipo] = useState('familia');
   const [nombre, setNombre] = useState('');
   const [sellado, setSellado] = useState(false);
-  const [generando, setGenerando] = useState(false);
-  const certIdRef = useRef(null);
-  const [fechaCert, setFechaCert] = useState('');
-
-  // Inicializar ID único al montar
-  useEffect(() => {
-    if (!certIdRef.current) {
-      const year = new Date().getFullYear();
-      const random = Math.floor(Math.random() * 900) + 100;
-      certIdRef.current = `TG-${year}-${random}`;
-    }
-    setFechaCert(
-      new Date().toLocaleDateString('es-ES', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    );
-  }, []);
+  const certIdRef = useRef('TG-' + new Date().getFullYear() + '-' + (Math.floor(Math.random() * 900) + 100));
+  const fechaHoy = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
   // Cargar certificado guardado
   useEffect(() => {
@@ -37,694 +19,620 @@ export default function FamilyCommitment({ darkMode }) {
         setTipo(data.tipo || 'familia');
         setSellado(true);
         if (data.id) certIdRef.current = data.id;
-        if (data.fecha) setFechaCert(data.fecha);
       } catch (e) {
         console.error('Error cargando certificado:', e);
       }
     }
   }, []);
 
-  // Datos dinámicos según tipo
-  const datos = {
-    familia: {
-      label: '👨‍👩‍👧 Familia',
-      inputLabel: 'Nombre de tu familia',
-      placeholder: 'Ej: Familia Rivera Urbina',
-      helper: 'Escribe el nombre de tu familia para continuar',
-      botonTexto: 'Sellar compromiso familiar',
-      badgeTexto: '👨‍👩‍👧 Compromiso familiar',
-      badgeBg: '#EEEDFE',
-      badgeColor: '#534AB7',
-      titulo: 'Compromiso familiar digital',
-      subtitulo: 'Uso responsable de la tecnología en el hogar',
-      cuerpo:
-        'Se certifica que esta familia ha completado el programa TechGuide y se compromete a promover el uso consciente, equilibrado y seguro de la tecnología en el hogar.',
-      tercer_pilar: { icon: '👨‍👩‍👧', label: 'Unión', desc: 'Tecnología que nos acerca' },
-      archivo: `Compromiso-${nombre}.pdf`,
-      nombrePrefix: 'Familia ',
-      selloTexto: '¡Compromiso Sellado!',
-    },
-    persona: {
-      label: '👤 Persona',
-      inputLabel: 'Tu nombre completo',
-      placeholder: 'Ej: María González',
-      helper: 'Escribe tu nombre para continuar',
-      botonTexto: 'Obtener mi certificado',
-      badgeTexto: '👤 Compromiso personal',
-      badgeBg: '#E1F5EE',
-      badgeColor: '#085041',
-      titulo: 'Compromiso personal digital',
-      subtitulo: 'Uso responsable de la tecnología',
-      cuerpo: `Se certifica que esta persona ha completado el programa TechGuide y se compromete a aplicar un uso consciente, equilibrado y seguro de la tecnología en su vida diaria.`,
-      tercer_pilar: { icon: '🌱', label: 'Crecimiento', desc: 'Desarrollo digital consciente' },
-      archivo: `Certificado-${nombre}.pdf`,
-      nombrePrefix: '',
-      selloTexto: '¡Certificado Obtenido!',
-    },
-  };
-
-  const datosActuales = datos[tipo];
-
-  const pilares = [
-    { icon: '🧠', label: 'Consciencia', desc: 'Uso reflexivo de dispositivos' },
-    { icon: '⚖️', label: 'Equilibrio', desc: 'Tiempo digital balanceado' },
-    datosActuales.tercer_pilar,
+  const pilaresFamilia = [
+    { nombre: 'Union', desc: 'Tecnologia que nos acerca' },
+    { nombre: 'Consciencia', desc: 'Uso reflexivo de dispositivos' },
+    { nombre: 'Equilibrio', desc: 'Tiempo digital balanceado' },
   ];
 
-  const isFormValid = nombre.trim().length > 0;
-  const showPreview = nombre.trim().length > 0 && !sellado;
+  const pilaresPersona = [
+    { nombre: 'Conciencia', desc: 'Presencia tecnologica plena' },
+    { nombre: 'Equilibrio', desc: 'Armonia digital y bienestar' },
+    { nombre: 'Crecimiento', desc: 'Evolucion profesional constante' },
+  ];
 
-  // Función auxiliar: convertir hex a RGB
-  function hexToRgb(hex) {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result
-      ? [
-        parseInt(result[1], 16),
-        parseInt(result[2], 16),
-        parseInt(result[3], 16),
-      ]
-      : [255, 255, 255];
-  }
+  const pilares = tipo === 'familia' ? pilaresFamilia : pilaresPersona;
 
-  // Generar PDF mejorado
-  const generarPDF = async () => {
-    setGenerando(true);
-    try {
-      const doc = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4',
-      });
+  const generarPDF = () => {
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const W = 297;
+    const H = 210;
+    const isFam = tipo === 'familia';
 
-      const W = 297;
-      const H = 210;
-      const isFam = tipo === 'familia';
-      const nombreCompleto = isFam ? `Familia ${nombre}` : nombre;
+    // FONDO Y CARD
+    doc.setFillColor(244, 246, 251);
+    doc.rect(0, 0, W, H, 'F');
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(12, 12, W - 24, H - 24, 8, 8, 'F');
 
-      // ===== FONDO GRADIENTE =====
-      doc.setFillColor(244, 244, 250);
-      doc.rect(0, 0, W, H, 'F');
+    // BORDE EXTERIOR
+    doc.setDrawColor(127, 119, 221);
+    doc.setLineWidth(0.8);
+    doc.roundedRect(12, 12, W - 24, H - 24, 8, 8, 'S');
 
-      // ===== CARD PRINCIPAL CON BORDE =====
-      const margin = 12;
-      const cardW = W - margin * 2;
-      const cardH = H - margin * 2;
+    // FRANJA SUPERIOR
+    doc.setDrawColor(127, 119, 221);
+    doc.setLineWidth(3);
+    doc.line(12, 15, W - 12, 15);
 
-      // Fondo blanco
-      doc.setFillColor(255, 255, 255);
-      doc.roundedRect(margin, margin, cardW, cardH, 6, 6, 'F');
+    // ESQUINAS DECORATIVAS
+    doc.setLineWidth(1);
+    doc.setDrawColor(127, 119, 221);
+    doc.line(20, 20, 40, 20);
+    doc.line(20, 20, 20, 38);
+    doc.setDrawColor(83, 74, 183);
+    doc.line(W - 40, 20, W - 20, 20);
+    doc.line(W - 20, 20, W - 20, 38);
+    doc.line(20, H - 20, 40, H - 20);
+    doc.line(20, H - 20, 20, H - 38);
+    doc.setDrawColor(127, 119, 221);
+    doc.line(W - 40, H - 20, W - 20, H - 20);
+    doc.line(W - 20, H - 20, W - 20, H - 38);
 
-      // Borde púrpura 1.5mm
-      doc.setDrawColor(127, 119, 221);
-      doc.setLineWidth(1.5);
-      doc.roundedRect(margin, margin, cardW, cardH, 6, 6, 'S');
+    // LOGO TG (cuadrado redondeado + texto)
+    doc.setFillColor(127, 119, 221);
+    doc.roundedRect(W / 2 - 15, 22, 12, 12, 2, 2, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(6);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TG', W / 2 - 9, 30, { align: 'center' });
+    doc.setTextColor(18, 22, 58);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TechGuide', W / 2 + 1, 28);
+    doc.setTextColor(170, 170, 170);
+    doc.setFontSize(5);
+    doc.setFont('helvetica', 'normal');
+    doc.text('DIGITAL', W / 2 + 1, 33);
 
-      // ===== LÍNEA SUPERIOR DECORATIVA =====
-      doc.setFillColor(127, 119, 221);
-      doc.rect(margin, margin, cardW, 3, 'F');
+    // SEPARADOR
+    doc.setDrawColor(127, 119, 221);
+    doc.setLineWidth(1.2);
+    doc.line(W / 2 - 12, 38, W / 2 + 12, 38);
 
-      // ===== ESQUINAS DECORATIVAS =====
-      const esquinaLen = 25;
-      const esquinaWidth = 2;
+    // SUPERLABEL
+    doc.setTextColor(127, 119, 221);
+    doc.setFontSize(6.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(isFam ? 'CERTIFICADO DE COMPROMISO' : 'CERTIFICADO PERSONAL', W / 2, 44, { align: 'center' });
 
-      // Esquina superior izquierda
-      doc.setDrawColor(127, 119, 221);
-      doc.setLineWidth(esquinaWidth);
-      doc.line(margin + 5, margin + 5, margin + 5 + esquinaLen, margin + 5); // horizontal
-      doc.line(margin + 5, margin + 5, margin + 5, margin + 5 + esquinaLen); // vertical
+    // TÍTULO
+    doc.setTextColor(18, 22, 58);
+    doc.setFontSize(16);
+    doc.setFont('helvetica', 'bold');
+    doc.text(isFam ? 'Compromiso familiar digital' : 'Compromiso personal digital', W / 2, 54, {
+      align: 'center',
+    });
 
-      // Esquina superior derecha
-      doc.setDrawColor(83, 74, 183);
-      doc.line(W - margin - 5, margin + 5, W - margin - 5 - esquinaLen, margin + 5); // horizontal
-      doc.line(W - margin - 5, margin + 5, W - margin - 5, margin + 5 + esquinaLen); // vertical
+    // SUBTÍTULO
+    doc.setTextColor(136, 136, 136);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text('USO RESPONSABLE DE LA TECNOLOGIA', W / 2, 60, { align: 'center' });
 
-      // Esquina inferior izquierda
-      doc.setDrawColor(127, 119, 221);
-      doc.line(margin + 5, H - margin - 5, margin + 5 + esquinaLen, H - margin - 5); // horizontal
-      doc.line(margin + 5, H - margin - 5, margin + 5, H - margin - 5 - esquinaLen); // vertical
+    // BADGE — solo texto sin emojis
+    doc.setFillColor(isFam ? 238 : 225, isFam ? 237 : 245, isFam ? 254 : 238);
+    doc.roundedRect(W / 2 - 26, 63, 52, 7, 3, 3, 'F');
+    doc.setTextColor(isFam ? 83 : 8, isFam ? 74 : 80, isFam ? 183 : 65);
+    doc.setFontSize(6.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(isFam ? 'Compromiso familiar' : 'Compromiso personal', W / 2, 68, { align: 'center' });
 
-      // Esquina inferior derecha
-      doc.setDrawColor(83, 74, 183);
-      doc.line(W - margin - 5, H - margin - 5, W - margin - 5 - esquinaLen, H - margin - 5); // horizontal
-      doc.line(W - margin - 5, H - margin - 5, W - margin - 5, H - margin - 5 - esquinaLen); // vertical
+    // NOMBRE
+    doc.setTextColor(127, 119, 221);
+    doc.setFontSize(20);
+    doc.setFont('times', 'bolditalic');
+    doc.text(nombre, W / 2, 80, { align: 'center' });
 
-      // ===== HEADER CON LOGO =====
-      const headerY = margin + 10;
+    // CUERPO
+    doc.setTextColor(100, 100, 100);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    const l1 = isFam
+      ? 'Se certifica que esta familia ha completado el programa TechGuide y se compromete'
+      : 'Se certifica que esta persona ha completado el programa TechGuide y se compromete';
+    const l2 = isFam
+      ? 'a promover el uso consciente, equilibrado y seguro de la tecnologia en el hogar.'
+      : 'a aplicar un uso consciente, equilibrado y seguro de la tecnologia en su vida diaria.';
+    doc.text(l1, W / 2, 89, { align: 'center' });
+    doc.text(l2, W / 2, 95, { align: 'center' });
 
-      // Logo TG (cuadrado)
-      doc.setFillColor(127, 119, 221);
-      doc.roundedRect(W / 2 - 10, headerY, 20, 20, 2, 2, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(8);
-      doc.setFont('helvetica', 'bold');
-      doc.text('TG', W / 2, headerY + 11.5, { align: 'center' });
+    // PILARES — solo texto, sin emojis ni íconos
+    const rowH = 13;
+    const startY = 104;
+    const colX = W / 2 - 44;
 
-      // TechGuide + DIGITAL
-      doc.setTextColor(18, 22, 58);
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.text('TechGuide', W / 2 + 15, headerY + 10);
-
-      doc.setTextColor(170, 170, 170);
-      doc.setFontSize(7);
-      doc.setFont('helvetica', 'normal');
-      doc.text('DIGITAL', W / 2 + 15, headerY + 15);
-
-      // ===== SEPARADOR =====
-      doc.setDrawColor(127, 119, 221);
-      doc.setLineWidth(1);
-      const separadorY = headerY + 28;
-      doc.line(W / 2 - 20, separadorY, W / 2 + 20, separadorY);
-
-      // ===== SUPERLABEL =====
-      doc.setTextColor(127, 119, 221);
-      doc.setFontSize(7);
-      doc.setFont('helvetica', 'bold');
-      doc.text(
-        isFam ? 'CERTIFICADO DE COMPROMISO FAMILIAR' : 'CERTIFICADO PERSONAL',
-        W / 2,
-        separadorY + 10,
-        { align: 'center' }
-      );
-
-      // ===== TÍTULO PRINCIPAL =====
-      doc.setTextColor(18, 22, 58);
-      doc.setFontSize(20);
-      doc.setFont('helvetica', 'bold');
-      const titleY = separadorY + 18;
-      doc.text(datosActuales.titulo, W / 2, titleY, { align: 'center' });
-
-      // ===== SUBTÍTULO =====
-      doc.setTextColor(136, 136, 136);
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      const subtitleY = titleY + 10;
-      doc.text(datosActuales.subtitulo, W / 2, subtitleY, { align: 'center' });
-
-      // ===== BADGE DE TIPO =====
-      doc.setFillColor(...hexToRgb(datosActuales.badgeBg));
-      const badgeY = subtitleY + 10;
-      doc.roundedRect(W / 2 - 26, badgeY - 2.5, 52, 7, 2, 2, 'F');
-      doc.setTextColor(...hexToRgb(datosActuales.badgeColor));
-      doc.setFontSize(7);
-      doc.setFont('helvetica', 'bold');
-      doc.text(datosActuales.badgeTexto, W / 2, badgeY + 2, { align: 'center' });
-
-      // ===== NOMBRE (DESTACADO) =====
-      doc.setTextColor(127, 119, 221);
-      doc.setFontSize(28);
-      doc.setFont('times', 'bolditalic');
-      const nombreY = badgeY + 16;
-      doc.text(nombreCompleto, W / 2, nombreY, { align: 'center' });
-
-      // ===== CUERPO DEL CERTIFICADO =====
-      doc.setTextColor(85, 85, 85);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      const cuerpoY = nombreY + 14;
-      const maxWidth = W - margin * 4 - 20;
-      const splitCuerpo = doc.splitTextToSize(datosActuales.cuerpo, maxWidth);
-      doc.text(splitCuerpo, W / 2, cuerpoY, { align: 'center' });
-
-      // ===== PILARES EN COLUMNAS =====
-      const pilaresY = cuerpoY + splitCuerpo.length * 4 + 8;
-      const pilarWidth = 28;
-      const pilar1X = W / 2 - pilarWidth - 8;
-      const pilar2X = W / 2;
-      const pilar3X = W / 2 + pilarWidth + 8;
-
-      [
-        { x: pilar1X, label: 'CONSCIENCIA' },
-        { x: pilar2X, label: 'EQUILIBRIO' },
-        {
-          x: pilar3X,
-          label: tipo === 'familia' ? 'UNIÓN' : 'CRECIMIENTO',
-        },
-      ].forEach((pilar) => {
-        // Fondo pilar
-        doc.setFillColor(238, 237, 254);
-        doc.roundedRect(pilar.x - pilarWidth / 2, pilaresY, pilarWidth, 13, 2, 2, 'F');
-
-        // Borde
-        doc.setDrawColor(175, 169, 236);
-        doc.setLineWidth(0.7);
-        doc.roundedRect(pilar.x - pilarWidth / 2, pilaresY, pilarWidth, 13, 2, 2, 'S');
-
-        // Texto
-        doc.setTextColor(127, 119, 221);
-        doc.setFontSize(6);
-        doc.setFont('helvetica', 'bold');
-        doc.text(pilar.label, pilar.x, pilaresY + 8.5, { align: 'center' });
-      });
-
-      // ===== SEPARADOR INFERIOR PUNTEADO =====
-      doc.setDrawColor(220, 220, 220);
-      doc.setLineDash([2, 2]);
-      doc.setLineWidth(0.5);
-      const separadorBajo = pilaresY + 20;
-      doc.line(margin + 8, separadorBajo, W - margin - 8, separadorBajo);
-      doc.setLineDash([]);
-
-      // ===== FECHA E ID =====
-      doc.setTextColor(170, 170, 170);
-      doc.setFontSize(8);
-      doc.setFont('helvetica', 'normal');
-      doc.text(fechaCert, margin + 15, separadorBajo + 12);
-      doc.text(certIdRef.current, margin + 15, separadorBajo + 20);
-
-      // ===== SELLO CIRCULAR (DERECHA) =====
-      const selloX = W - margin - 20;
-      const selloY = separadorBajo + 16;
-
-      // Fondo círculo
-      doc.setFillColor(238, 237, 254);
-      doc.circle(selloX, selloY, 12, 'F');
-
-      // Borde círculo
+    pilares.forEach((p, i) => {
+      const y = startY + i * (rowH + 3);
+      // Fondo fila
+      doc.setFillColor(248, 247, 255);
+      doc.roundedRect(colX, y, 88, rowH, 3, 3, 'F');
       doc.setDrawColor(175, 169, 236);
-      doc.setLineWidth(1.2);
-      doc.circle(selloX, selloY, 12, 'S');
-
-      // Emoji en el círculo
-      doc.setFontSize(16);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(colX, y, 88, rowH, 3, 3, 'S');
+      // Nombre del pilar
+      doc.setTextColor(18, 22, 58);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.text(p.nombre, colX + 8, y + 5.5);
+      // Punto separador
+      doc.setFillColor(175, 169, 236);
+      doc.circle(colX + 38, y + 4, 0.8, 'F');
+      // Descripción
+      doc.setTextColor(136, 136, 136);
+      doc.setFontSize(7);
       doc.setFont('helvetica', 'normal');
-      doc.text('🏅', selloX, selloY + 5, { align: 'center' });
+      doc.text(p.desc, colX + 42, y + 5.5);
+    });
 
-      // ===== GUARDAR PDF =====
-      const archivo =
-        tipo === 'familia'
-          ? `Compromiso-${nombre}.pdf`
-          : `Certificado-${nombre}.pdf`;
-      doc.save(archivo);
+    // SEPARADOR PIE
+    doc.setDrawColor(220, 220, 220);
+    doc.setLineDash([1.5, 1.5]);
+    doc.setLineWidth(0.3);
+    doc.line(28, 153, W - 28, 153);
+    doc.setLineDash([]);
 
-      // ===== GUARDAR EN LOCALSTORAGE =====
-      localStorage.setItem(
-        'techguide_certificado',
-        JSON.stringify({
-          nombre,
-          tipo,
-          fecha: fechaCert,
-          id: certIdRef.current,
-        })
-      );
+    // FECHA E ID
+    doc.setTextColor(170, 170, 170);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text(fechaHoy, 32, 160);
+    doc.text(certIdRef.current, 32, 165);
 
-      setSellado(true);
-    } catch (error) {
-      console.error('Error generando PDF:', error);
-      alert('Error al generar el certificado. Por favor intenta de nuevo.');
-    } finally {
-      setGenerando(false);
-    }
+    // SELLO TG SOBRIO — doble círculo, solo texto
+    const sx = W - 44;
+    const sy = 159;
+    doc.setFillColor(255, 255, 255);
+    doc.circle(sx, sy, 11, 'F');
+    doc.setDrawColor(197, 194, 238);
+    doc.setLineWidth(0.8);
+    doc.circle(sx, sy, 11, 'S');
+    doc.setDrawColor(197, 194, 238);
+    doc.setLineWidth(0.3);
+    doc.circle(sx, sy, 9.5, 'S');
+    doc.setTextColor(127, 119, 221);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TG', sx, sy + 1.5, { align: 'center' });
+    doc.setTextColor(170, 170, 170);
+    doc.setFontSize(4.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text('digital', sx, sy + 5.5, { align: 'center' });
+
+    // GUARDAR
+    const archivo = isFam ? `Compromiso-${nombre}.pdf` : `Certificado-${nombre}.pdf`;
+    doc.save(archivo);
+
+    // PERSISTENCIA
+    localStorage.setItem(
+      'techguide_certificado',
+      JSON.stringify({
+        nombre,
+        tipo,
+        fecha: fechaHoy,
+        id: certIdRef.current,
+      })
+    );
+
+    setSellado(true);
   };
 
-  const handleCambiarTipo = (nuevoTipo) => {
-    setTipo(nuevoTipo);
-    setSellado(false);
-    setNombre('');
-    localStorage.removeItem('techguide_certificado');
-  };
+  const isFormValid = nombre.trim().length > 0;
 
   return (
-    <SectionWrapper
-      title="Compromiso Digital"
-      subtitle="Unamos esfuerzos por un futuro digital seguro"
-      darkMode={darkMode}
-    >
-      <div className="max-w-7xl mx-auto px-4 py-12 font-body">
+    <div className="w-full" style={{ background: '#F4F6FB', paddingTop: '24px', paddingBottom: '80px' }}>
+      <div className="max-w-[760px] mx-auto" style={{ padding: '0 24px' }}>
+        {/* HEADER */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          style={{ textAlign: 'center', marginBottom: '28px' }}
+        >
+          <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#12163A', margin: '0 0 6px 0', textAlign: 'center' }}>Compromiso digital</h1>
+          <p style={{ fontSize: '14px', color: '#7F77DD', margin: '0 0 6px 0', textAlign: 'center' }}>Unamos esfuerzos por un futuro digital seguro</p>
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: 36 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            style={{
+              width: '36px',
+              height: '3px',
+              background: '#7F77DD',
+              borderRadius: '2px',
+              display: 'block',
+              margin: '0 auto 0 auto',
+            }}
+          />
+        </motion.div>
+
+        {/* CONTENIDO PRINCIPAL */}
         <AnimatePresence mode="wait">
           {!sellado ? (
             <motion.div
               key="form"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.4 }}
-              className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start"
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              {/* ===== FORMULARIO ===== */}
-              <div
-                className={`${darkMode ? 'bg-slate-800' : 'bg-white'
-                  } rounded-3xl shadow-xl p-8 md:p-10 border ${darkMode ? 'border-slate-700' : 'border-gray-100'
-                  } sticky top-8`}
-              >
-                {/* Selector de Tipo */}
-                <div className="flex flex-col items-center mb-12">
-                  <p
-                    className={`text-xs font-black uppercase tracking-wider mb-5 ${darkMode ? 'text-slate-400' : 'text-[#534AB7]'
-                      }`}
-                  >
-                    ¿Quién se compromete?
-                  </p>
-                  <div className="flex gap-3 bg-gray-50 dark:bg-slate-900 p-1.5 rounded-2xl border dark:border-slate-700">
-                    {['familia', 'persona'].map((t) => (
-                      <motion.button
-                        key={t}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => handleCambiarTipo(t)}
-                        className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${tipo === t
-                            ? 'bg-[#7F77DD] text-white shadow-md shadow-[#7F77DD]/30'
-                            : `border border-[#AFA9EC] text-[#534AB7] bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300`
-                          }`}
-                      >
-                        {t === 'familia' ? '👨‍👩‍👧 Familia' : '👤 Persona'}
-                      </motion.button>
-                    ))}
+              {/* GRID 2 COLUMNAS */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {/* COLUMNA IZQUIERDA — FORMULARIO */}
+                <div style={{ background: 'white', borderRadius: '14px', border: '1px solid rgba(0,0,0,0.08)', padding: '20px' }}>
+                  {/* Toggle tipo */}
+                  <div style={{ marginBottom: '20px' }}>
+                    <p style={{ fontSize: '11px', fontWeight: 700, color: '#7F77DD', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px', margin: '0 0 8px 0' }}>
+                      ¿Quién se compromete?
+                    </p>
+                    <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                      {['familia', 'persona'].map((t) => (
+                        <motion.button
+                          key={t}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => {
+                            setTipo(t);
+                            setSellado(false);
+                            setNombre('');
+                          }}
+                          style={{
+                            padding: '8px 16px',
+                            borderRadius: '20px',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            border: tipo === t ? 'none' : '1.5px solid #AFA9EC',
+                            background: tipo === t ? '#7F77DD' : 'transparent',
+                            color: tipo === t ? 'white' : '#534AB7',
+                            cursor: 'pointer',
+                            transition: 'all 0.3s'
+                          }}
+                        >
+                          {t === 'familia' ? '👨‍👩‍👧 Familia' : '👤 Persona'}
+                        </motion.button>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* Input Section */}
-                <div className="mb-8">
-                  <label
-                    className={`block text-xs font-black uppercase tracking-[0.15em] mb-3 ${darkMode ? 'text-slate-500' : 'text-[#7F77DD]'
-                      }`}
-                  >
-                    {datosActuales.inputLabel}
-                  </label>
-                  <div className="relative">
+                  {/* Input */}
+                  <div style={{ marginBottom: '12px' }}>
+                    <label style={{ fontSize: '11px', fontWeight: 600, color: '#555', display: 'block', marginBottom: '4px' }}>
+                      Tu nombre completo
+                    </label>
                     <input
                       type="text"
                       value={nombre}
                       onChange={(e) => setNombre(e.target.value)}
-                      placeholder={datosActuales.placeholder}
-                      className={`w-full px-5 py-4 border-2 rounded-xl text-base font-semibold transition-all duration-300 outline-none ${darkMode
-                          ? 'bg-slate-900 border-slate-700 text-white focus:border-[#7F77DD] focus:ring-2 focus:ring-[#7F77DD]/20'
-                          : 'bg-gray-50 border-gray-200 text-gray-800 focus:border-[#7F77DD] focus:bg-white focus:ring-2 focus:ring-[#7F77DD]/20'
-                        }`}
+                      placeholder={tipo === 'familia' ? 'Ej: Familia Rivera Urbina' : 'Ej: María González'}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: '10px',
+                        border: '2px solid rgba(0,0,0,0.1)',
+                        fontSize: '13px',
+                        outline: 'none',
+                        transition: 'border 0.3s',
+                        boxSizing: 'border-box'
+                      }}
+                      onFocus={(e) => (e.target.style.borderColor = '#7F77DD')}
+                      onBlur={(e) => (e.target.style.borderColor = 'rgba(0,0,0,0.1)')}
                     />
-                    {!nombre.trim() && (
-                      <p className="text-[#aaa] text-xs mt-2.5 italic font-medium">
-                        * {datosActuales.helper}
-                      </p>
-                    )}
+                  </div>
+
+                  {/* Botón */}
+                  <motion.button
+                    whileHover={isFormValid ? { scale: 1.02 } : {}}
+                    whileTap={isFormValid ? { scale: 0.97 } : {}}
+                    onClick={generarPDF}
+                    disabled={!isFormValid}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '20px',
+                      fontWeight: 600,
+                      fontSize: '13px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      transition: 'all 0.3s',
+                      marginBottom: '20px',
+                      background: isFormValid ? '#7F77DD' : '#ccc',
+                      color: 'white',
+                      border: 'none',
+                      cursor: isFormValid ? 'pointer' : 'not-allowed',
+                      opacity: isFormValid ? 1 : 0.45
+                    }}
+                  >
+                    {tipo === 'familia' ? 'Sellar compromiso familiar' : 'Obtener mi certificado'}
+                  </motion.button>
+
+                  {/* Pilares */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid rgba(0,0,0,0.08)', paddingTop: '16px' }}>
+                    {pilares.map((pilar, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'baseline',
+                          gap: '10px',
+                          background: '#F8F7FF',
+                          borderRadius: '9px',
+                          border: '1px solid rgba(127,119,221,0.12)',
+                          padding: '8px 14px'
+                        }}
+                      >
+                        <span style={{ fontSize: '12px', fontWeight: 700, color: '#12163A', minWidth: '90px' }}>{pilar.nombre}</span>
+                        <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#AFA9EC', flexShrink: 0 }} />
+                        <span style={{ fontSize: '10px', color: '#888' }}>{pilar.desc}</span>
+                      </motion.div>
+                    ))}
                   </div>
                 </div>
 
-                {/* Botón Principal */}
-                <motion.button
-                  whileHover={isFormValid ? { scale: 1.02 } : {}}
-                  whileTap={isFormValid ? { scale: 0.98 } : {}}
-                  onClick={generarPDF}
-                  disabled={!isFormValid || generando}
-                  className={`w-full py-4 rounded-xl font-black text-sm uppercase tracking-[0.25em] text-white transition-all duration-300 shadow-lg ${isFormValid && !generando
-                      ? 'bg-[#7F77DD] hover:bg-[#534AB7] shadow-[#7F77DD]/25 cursor-pointer'
-                      : 'bg-gray-300 dark:bg-slate-700 opacity-50 cursor-not-allowed'
-                    }`}
+                {/* COLUMNA DERECHA — PREVIEW */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  style={{
+                    position: 'relative',
+                    background: 'white',
+                    borderRadius: '14px',
+                    border: '2px solid #7F77DD',
+                    overflow: 'hidden'
+                  }}
                 >
-                  {generando ? (
-                    <>
-                      <span className="inline-block animate-spin mr-2">⚙️</span>
-                      Sellando...
-                    </>
-                  ) : (
-                    datosActuales.botonTexto
-                  )}
-                </motion.button>
+                  {/* Franja superior */}
+                  <div style={{ height: '3px', background: 'linear-gradient(to right, #7F77DD, #534AB7)' }} />
 
-                {/* Pilares */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12 pt-10 border-t dark:border-slate-700">
-                  {pilares.map((pilar, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.1 }}
-                      className="text-center p-4"
-                    >
-                      <span className="text-4xl mb-3 block">{pilar.icon}</span>
-                      <h4
-                        className={`text-xs font-black uppercase tracking-widest mb-2 ${darkMode ? 'text-slate-300' : 'text-[#534AB7]'
-                          }`}
-                      >
-                        {pilar.label}
-                      </h4>
-                      <p
-                        className={`text-xs leading-relaxed ${darkMode ? 'text-slate-500' : 'text-gray-500'
-                          }`}
-                      >
-                        {pilar.desc}
-                      </p>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
+                  {/* Esquinas decorativas */}
+                  <div style={{ position: 'absolute', top: '8px', left: '8px', width: '40px', height: '40px', borderTop: '2px solid #7F77DD', borderLeft: '2px solid #7F77DD', borderRadius: '6px 0 0 0' }} />
+                  <div style={{ position: 'absolute', top: '8px', right: '8px', width: '40px', height: '40px', borderTop: '2px solid #534AB7', borderRight: '2px solid #534AB7', borderRadius: '0 6px 0 0' }} />
+                  <div style={{ position: 'absolute', bottom: '8px', left: '8px', width: '40px', height: '40px', borderBottom: '2px solid #534AB7', borderLeft: '2px solid #534AB7', borderRadius: '0 0 0 6px' }} />
+                  <div style={{ position: 'absolute', bottom: '8px', right: '8px', width: '40px', height: '40px', borderBottom: '2px solid #7F77DD', borderRight: '2px solid #7F77DD', borderRadius: '0 0 6px 0' }} />
 
-              {/* ===== PREVIEW DEL CERTIFICADO ===== */}
-              <AnimatePresence>
-                {showPreview && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 30, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 30, scale: 0.95 }}
-                    transition={{ duration: 0.4, ease: 'easeOut' }}
-                    className={`${darkMode
-                        ? 'bg-slate-800 border-slate-700'
-                        : 'bg-white border-[#7F77DD]'
-                      } rounded-2xl border-2 shadow-2xl overflow-hidden`}
-                  >
-                    {/* Barra superior decorativa */}
-                    <div className="h-3 bg-gradient-to-r from-[#7F77DD] via-[#7F77DD] to-[#534AB7]" />
+                  {/* Contenido */}
+                  <div style={{ padding: '18px', position: 'relative', zIndex: 10 }}>
+                    {/* Logo */}
+                    <div style={{ textAlign: 'center', marginBottom: '10px' }}>
+                      <div style={{ width: '26px', height: '26px', background: '#7F77DD', borderRadius: '4px', color: 'white', fontSize: '10px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 4px auto' }}>
+                        TG
+                      </div>
+                      <p style={{ fontSize: '12px', fontWeight: 700, color: '#12163A', margin: 0 }}>TechGuide</p>
+                      <p style={{ fontSize: '8px', color: '#aaa', margin: 0 }}>DIGITAL</p>
+                    </div>
 
-                    <div className="p-10 space-y-7">
-                      {/* Badge */}
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.1, type: 'spring', bounce: 0.4 }}
-                        className="text-center"
+                    {/* Separador */}
+                    <div style={{ width: '36px', height: '2px', background: '#7F77DD', margin: '10px auto 10px auto' }} />
+
+                    {/* Superlabel */}
+                    <p style={{ fontSize: '8px', fontWeight: 700, color: '#7F77DD', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '8px', margin: '0 0 8px 0' }}>
+                      {tipo === 'familia' ? 'CERTIFICADO DE COMPROMISO' : 'CERTIFICADO PERSONAL'}
+                    </p>
+
+                    {/* Título */}
+                    <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#12163A', textAlign: 'center', marginBottom: '4px', margin: '0 0 4px 0' }}>
+                      {tipo === 'familia' ? 'Compromiso familiar digital' : 'Compromiso personal digital'}
+                    </h3>
+
+                    {/* Subtítulo */}
+                    <p style={{ fontSize: '9px', color: '#aaa', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px', margin: '0 0 10px 0' }}>
+                      Uso responsable de la tecnología
+                    </p>
+
+                    {/* Badge */}
+                    <div style={{ textAlign: 'center', marginBottom: '10px' }}>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '4px 14px',
+                          borderRadius: '10px',
+                          fontSize: '9px',
+                          fontWeight: 700,
+                          background: tipo === 'familia' ? '#EEEDFE' : '#E1F5EE',
+                          color: tipo === 'familia' ? '#534AB7' : '#085041'
+                        }}
                       >
-                        <span
-                          className="inline-block px-5 py-2 rounded-full text-xs font-bold"
+                        {tipo === 'familia' ? 'Compromiso familiar' : 'Compromiso personal'}
+                      </span>
+                    </div>
+
+                    {/* Nombre */}
+                    <p style={{ fontSize: '20px', fontWeight: 700, fontStyle: 'italic', color: '#7F77DD', textAlign: 'center', marginBottom: '12px', margin: '0 0 12px 0' }}>
+                      {nombre || 'Tu nombre aquí'}
+                    </p>
+
+                    {/* Pilares compactos */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '12px' }}>
+                      {pilares.map((pilar, i) => (
+                        <div
+                          key={i}
                           style={{
-                            backgroundColor: datosActuales.badgeBg,
-                            color: datosActuales.badgeColor,
+                            display: 'flex',
+                            alignItems: 'baseline',
+                            gap: '8px',
+                            background: '#F8F7FF',
+                            borderRadius: '6px',
+                            padding: '4px 8px',
+                            fontSize: '10px'
                           }}
                         >
-                          {datosActuales.badgeTexto}
-                        </span>
-                      </motion.div>
-
-                      {/* Título */}
-                      <motion.h3
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 }}
-                        className={`text-center text-xl font-black uppercase tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'
-                          }`}
-                      >
-                        {datosActuales.titulo}
-                      </motion.h3>
-
-                      {/* Subtítulo */}
-                      <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                        className={`text-center text-xs font-semibold uppercase tracking-wider ${darkMode ? 'text-slate-400' : 'text-gray-500'
-                          }`}
-                      >
-                        {datosActuales.subtitulo}
-                      </motion.p>
-
-                      {/* Nombre */}
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.25 }}
-                        className={`text-center py-8 px-5 rounded-lg border-2 border-dashed ${darkMode
-                            ? 'border-slate-600 bg-slate-900/50'
-                            : 'border-[#7F77DD]/30 bg-[#F0EDFF]/40'
-                          }`}
-                      >
-                        <p
-                          className={`text-3xl font-black italic ${darkMode
-                              ? 'text-[#AFA9EC]'
-                              : 'text-[#7F77DD]'
-                            }`}
-                        >
-                          {datosActuales.nombrePrefix}{nombre}
-                        </p>
-                      </motion.div>
-
-                      {/* Pilares dinámicos */}
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.3 }}
-                        className="grid grid-cols-3 gap-3 text-center"
-                      >
-                        {pilares.map((pilar, i) => (
-                          <motion.div
-                            key={i}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.35 + i * 0.05 }}
-                            className={`p-4 rounded-lg border ${darkMode
-                                ? 'bg-slate-700/50 border-slate-600'
-                                : 'bg-[#F0EDFF]/50 border-[#7F77DD]/20'
-                              }`}
-                          >
-                            <p className="text-2xl mb-2">{pilar.icon}</p>
-                            <p
-                              className={`text-[10px] font-black uppercase tracking-wider ${darkMode
-                                  ? 'text-slate-300'
-                                  : 'text-[#534AB7]'
-                                }`}
-                            >
-                              {pilar.label}
-                            </p>
-                          </motion.div>
-                        ))}
-                      </motion.div>
-
-                      {/* Fecha e ID */}
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.5 }}
-                        className={`text-center text-xs font-bold pt-6 border-t ${darkMode
-                            ? 'text-slate-500 border-slate-700'
-                            : 'text-gray-400 border-[#7F77DD]/20'
-                          }`}
-                      >
-                        <p className="font-semibold">{fechaCert}</p>
-                        <p className="text-[10px] mt-2 font-mono">
-                          {certIdRef.current}
-                        </p>
-                      </motion.div>
+                          <span style={{ fontWeight: 700, color: '#7F77DD', minWidth: '70px' }}>{pilar.nombre}</span>
+                          <span style={{ width: '2px', height: '2px', borderRadius: '50%', background: '#AFA9EC', flexShrink: 0 }} />
+                          <span style={{ color: '#888', fontSize: '9px' }}>{pilar.desc}</span>
+                        </div>
+                      ))}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+
+                    {/* Pie */}
+                    <div style={{ borderTop: '1px dashed #ddd', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '9px', color: '#bbb', margin: 0 }}>{fechaHoy}</p>
+                        <p style={{ fontSize: '9px', color: '#ccc', margin: 0, fontFamily: 'monospace' }}>{certIdRef.current}</p>
+                      </div>
+
+                      {/* Sello TG */}
+                      <div style={{ position: 'relative', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ position: 'absolute', inset: 0, border: '1.5px solid #C5C2EE', borderRadius: '50%' }} />
+                        <div style={{ position: 'absolute', inset: '6px', border: '0.8px solid #C5C2EE', borderRadius: '50%' }} />
+                        <div style={{ position: 'relative', zIndex: 10, textAlign: 'center' }}>
+                          <p style={{ fontSize: '11px', fontWeight: 700, color: '#7F77DD', margin: 0 }}>TG</p>
+                          <p style={{ fontSize: '6px', color: '#aaa', margin: 0, letterSpacing: '0.08em' }}>digital</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
             </motion.div>
           ) : (
-            /* ===== VISTA DE ÉXITO ===== */
+            /* ESTADO DE ÉXITO */
             <motion.div
               key="success"
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className={`${darkMode ? 'bg-slate-800' : 'bg-white'
-                } rounded-3xl shadow-2xl p-12 md:p-16 text-center overflow-hidden relative border-2 ${darkMode ? 'border-[#7F77DD]/30' : 'border-[#7F77DD]/20'
-                }`}
+              transition={{ duration: 0.4 }}
+              style={{
+                maxWidth: '480px',
+                margin: '0 auto',
+                background: 'white',
+                borderRadius: '14px',
+                border: '2px solid #3B6D11',
+                padding: '32px',
+                textAlign: 'center'
+              }}
             >
-              {/* Fondo Decorativo */}
-              <div className="absolute top-0 left-0 w-full h-3 bg-[#7F77DD]" />
-
-              {/* Checkmark animado */}
+              {/* Checkmark */}
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{
-                  type: 'spring',
-                  bounce: 0.6,
-                  duration: 0.8,
-                  delay: 0.1,
+                transition={{ type: 'spring', bounce: 0.6, duration: 0.8 }}
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '50%',
+                  background: '#3B6D11',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 16px auto'
                 }}
-                className="w-28 h-28 rounded-full bg-[#7F77DD] flex items-center justify-center mx-auto mb-10 shadow-2xl shadow-[#7F77DD]/40"
               >
-                <svg
-                  className="w-16 h-16 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.5"
-                    d="M5 13l4 4L19 7"
-                  />
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                 </svg>
               </motion.div>
 
               {/* Título */}
-              <motion.h3
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className={`text-4xl md:text-6xl font-black mb-3 tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'
-                  }`}
-              >
-                {datosActuales.selloTexto}
-              </motion.h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#12163A', marginBottom: '4px', margin: '0 0 4px 0' }}>Certificado descargado</h3>
 
-              {/* Subtítulo */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.25 }}
-                className={`text-lg font-semibold mb-8 ${darkMode ? 'text-slate-400' : 'text-gray-500'
-                  }`}
-              >
-                Tu certificado está listo para descargar
-              </motion.p>
+              {/* Info */}
+              <p style={{ fontSize: '14px', color: '#7F77DD', fontStyle: 'italic', marginBottom: '4px', margin: '0 0 4px 0' }}>{nombre}</p>
+              <p style={{ fontSize: '11px', color: '#aaa', marginBottom: '4px', margin: '0 0 4px 0' }}>{fechaHoy}</p>
+              <p style={{ fontSize: '11px', color: '#aaa', fontFamily: 'monospace', margin: 0 }}>{certIdRef.current}</p>
 
-              {/* Certificado Resumen */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className={`p-10 rounded-2xl mb-12 border-2 ${darkMode
-                    ? 'bg-slate-900/50 border-slate-700'
-                    : 'bg-gradient-to-br from-[#F0EDFF] to-white border-[#7F77DD]/30'
-                  }`}
-              >
-                <span
-                  className={`text-xs font-black uppercase tracking-[0.3em] block mb-4 ${darkMode ? 'text-slate-500' : 'text-gray-400'
-                    }`}
-                >
-                  Certificado de Honor
-                </span>
-                <p className="text-5xl font-black text-[#534AB7] tracking-tight mb-4">
-                  {nombre}
-                </p>
-                <div className="space-y-2">
-                  <p
-                    className={`text-sm font-bold ${darkMode ? 'text-slate-500' : 'text-gray-500'
-                      }`}
-                  >
-                    {fechaCert}
-                  </p>
-                  <p
-                    className={`text-xs font-mono font-bold ${darkMode ? 'text-slate-600' : 'text-gray-400'
-                      }`}
-                  >
-                    ID: {certIdRef.current}
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Botones de acción */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              {/* Botones */}
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px' }}>
                 <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={generarPDF}
-                  className="text-sm font-black uppercase tracking-[0.2em] px-10 py-4 rounded-xl bg-[#7F77DD] text-white hover:bg-[#534AB7] transition-all shadow-lg hover:shadow-xl"
+                  style={{
+                    border: '1px solid #7F77DD',
+                    background: 'transparent',
+                    color: '#7F77DD',
+                    padding: '8px 20px',
+                    borderRadius: '20px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.3s'
+                  }}
+                  onMouseEnter={(e) => (e.target.style.background = '#F0EDFF')}
+                  onMouseLeave={(e) => (e.target.style.background = 'transparent')}
                 >
-                  📥 Descargar nuevamente
+                  Descargar nuevamente
                 </motion.button>
 
                 <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => {
                     setSellado(false);
                     setNombre('');
                     localStorage.removeItem('techguide_certificado');
                   }}
-                  className={`text-sm font-black uppercase tracking-[0.2em] px-10 py-4 rounded-xl transition-all shadow-lg ${darkMode
-                      ? 'text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800'
-                      : 'text-gray-600 hover:text-[#534AB7] bg-gray-100 hover:bg-gray-200'
-                    }`}
+                  style={{
+                    background: 'transparent',
+                    color: '#aaa',
+                    padding: '8px 20px',
+                    borderRadius: '20px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.3s',
+                    border: 'none'
+                  }}
+                  onMouseEnter={(e) => (e.target.style.color = '#555')}
+                  onMouseLeave={(e) => (e.target.style.color = '#aaa')}
                 >
-                  🔄 Crear otro certificado
+                  Crear otro certificado
                 </motion.button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </SectionWrapper>
+
+      {/* FOOTER */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          width: '100%',
+          background: 'white',
+          borderTop: '1px solid rgba(0,0,0,0.08)',
+          padding: '12px 24px',
+          zIndex: 50
+        }}
+      >
+        <div style={{ maxWidth: '760px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <button style={{ border: '1px solid rgba(0,0,0,0.15)', background: 'transparent', padding: '8px 18px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, color: '#12163A', cursor: 'pointer', transition: 'all 0.3s' }} onMouseEnter={(e) => (e.target.style.background = '#f5f5f5')} onMouseLeave={(e) => (e.target.style.background = 'transparent')}>
+            Anterior
+          </button>
+
+          <div style={{ display: 'flex', gap: '6px' }}>
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+              <div
+                key={i}
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  background: i === 6 ? '#7F77DD' : '#ddd',
+                  transition: 'all 0.3s'
+                }}
+              />
+            ))}
+          </div>
+
+          <button style={{ background: '#7F77DD', color: 'white', padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.3s', border: 'none' }} onMouseEnter={(e) => (e.target.style.background = '#534AB7')} onMouseLeave={(e) => (e.target.style.background = '#7F77DD')}>
+            Siguiente
+          </button>
+        </div>
+      </motion.div>
+    </div>
   );
 }
