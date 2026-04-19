@@ -15,7 +15,8 @@ export default function Navbar({ currentPage, totalPages, darkMode, setDarkMode 
           : 'bg-white/80 border-b border-slate-200'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 py-4">
+      <div className="w-full px-4 md:px-6">
+        <div className="max-w-4xl mx-auto py-4">
         {/* Header Top */}
         <div className="flex items-center justify-between mb-4">
           {/* Logo and Title */}
@@ -73,6 +74,7 @@ export default function Navbar({ currentPage, totalPages, darkMode, setDarkMode 
           <p className={`text-xs font-medium text-center ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
             Sección {currentPage + 1} de {totalPages}
           </p>
+        </div>
         </div>
       </div>
     </motion.nav>

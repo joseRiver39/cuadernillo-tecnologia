@@ -29,8 +29,9 @@ export default function PageNavigation({ currentPage, totalPages, onPageChange, 
           ? 'bg-slate-900/80 border-slate-700' 
           : 'bg-white/80 border-slate-200'
       }`}>
-        <div className="max-w-6xl mx-auto px-4 py-5">
-          <div className="flex justify-between items-center gap-4">
+        <div className="w-full px-4 md:px-6">
+          <div className="max-w-4xl mx-auto py-5">
+            <div className="flex justify-between items-center gap-4">
             {/* Previous Button */}
             <motion.button
               onClick={goToPrevious}
@@ -91,6 +92,7 @@ export default function PageNavigation({ currentPage, totalPages, onPageChange, 
               <span className="hidden sm:inline">Siguiente</span>
               <ChevronRight size={20} />
             </motion.button>
+            </div>
           </div>
         </div>
       </div>
